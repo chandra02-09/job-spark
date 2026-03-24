@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create your JobSpark account - Register as a job seeker or company and start your journey.">
+  <title>Register - JobSpark</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">⚡</div>
+    <span>JobSpark</span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="jobs.html">Jobs</a>
+  </div>
+  <div class="nav-actions" id="navActions">
+    <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+  </div>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="particles" id="particlesBg" style="position: fixed; inset: 0; pointer-events: none; z-index: 0;"></div>
+
+<!-- AUTH PAGE -->
+<main class="auth-page" style="position: relative; z-index: 1; padding-top: 7rem; padding-bottom: 3rem;">
+  <div class="auth-card animate-fade-in" style="max-width: 560px">
+    <div class="auth-header">
+      <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">🚀</div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join thousands of job seekers and companies</p>
+    </div>
+
+    <!-- ACCOUNT TYPE -->
+    <div class="user-type-grid" id="userTypeSelector">
+      <div class="user-type-card selected" data-type="seeker" onclick="selectUserType('seeker')" id="cardSeeker">
+        <div class="user-type-icon">👤</div>
+        <div class="user-type-label">Job Seeker</div>
+        <div class="user-type-desc">Find your dream job</div>
+      </div>
+      <div class="user-type-card" data-type="company" onclick="selectUserType('company')" id="cardCompany">
+        <div class="user-type-icon">🏢</div>
+        <div class="user-type-label">Company</div>
+        <div class="user-type-desc">Post jobs and hire talent</div>
+      </div>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <!-- SEEKER FORM -->
+    <form id="seekerForm" onsubmit="handleRegister(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="seekerFirstName">First Name</label>
+          <input type="text" id="seekerFirstName" class="form-control" placeholder="John" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="seekerLastName">Last Name</label>
+          <input type="text" id="seekerLastName" class="form-control" placeholder="Doe" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerEmail">Email Address</label>
+        <div class="input-group">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="seekerEmail" class="form-control" placeholder="john@example.com" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerTitle">Job Title / Field</label>
+        <input type="text" id="seekerTitle" class="form-control" placeholder="e.g. Frontend Developer, Data Analyst..." required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerSkills">Your Skills <span style="color: var(--text-muted); font-weight: 400">(comma separated)</span></label>
+        <input type="text" id="seekerSkills" class="form-control" placeholder="JavaScript, React, Python, SQL...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerLocation">Location</label>
+        <div class="input-group">
+          <span class="input-icon">📍</span>
+          <input type="text" id="seekerLocation" class="form-control" placeholder="City, State or Remote">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerPassword">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="seekerPassword" class="form-control" placeholder="Min. 6 characters" required>
+          <button type="button" class="password-toggle" onclick="togglePassword('seekerPassword', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="seekerConfirm">Confirm Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="seekerConfirm" class="form-control" placeholder="Repeat password" required>
+          <button type="button" class="password-toggle" onclick="togglePassword('seekerConfirm', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="seekerTerms" required>
+          <span class="checkbox-label">I agree to the <a href="#" style="color: var(--primary-light)">Terms of Service</a> and <a href="#" style="color: var(--primary-light)">Privacy Policy</a></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center" id="seekerRegBtn">
+        Create Account →
+      </button>
+    </form>
+
+    <!-- COMPANY FORM -->
+    <form id="companyForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label" for="companyName">Company Name</label>
+        <div class="input-group">
+          <span class="input-icon">🏢</span>
+          <input type="text" id="companyName" class="form-control" placeholder="Your Company Name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="companyIndustry">Industry</label>
+          <select id="companyIndustry" class="form-control" required>
+            <option value="">Select industry</option>
+            <option>Technology</option>
+            <option>Finance</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Healthcare</option>
+            <option>Education</option>
+            <option>Manufacturing</option>
+            <option>Retail</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="companySize">Company Size</label>
+          <select id="companySize" class="form-control" required>
+            <option value="">Select size</option>
+            <option>1-10</option>
+            <option>10-50</option>
+            <option>50-200</option>
+            <option>200-500</option>
+            <option>500-1000</option>
+            <option>1000+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="companyEmail">Work Email</label>
+        <div class="input-group">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="companyEmail" class="form-control" placeholder="hr@company.com" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="companyLocation">Headquarters Location</label>
+        <div class="input-group">
+          <span class="input-icon">📍</span>
+          <input type="text" id="companyLocation" class="form-control" placeholder="City, Country">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="companyPassword">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="companyPassword" class="form-control" placeholder="Min. 6 characters" required>
+          <button type="button" class="password-toggle" onclick="togglePassword('companyPassword', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-item">
+          <input type="checkbox" id="companyTerms" required>
+          <span class="checkbox-label">I agree to the <a href="#" style="color: var(--primary-light)">Terms of Service</a></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center" id="companyRegBtn">
+        Register Company →
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign in →</a>
+    </div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  createParticles('particlesBg', 12);
+  let selectedType = 'seeker';
+
+  function selectUserType(type) {
+    selectedType = type;
+    document.getElementById('cardSeeker').classList.toggle('selected', type === 'seeker');
+    document.getElementById('cardCompany').classList.toggle('selected', type === 'company');
+    document.getElementById('seekerForm').classList.toggle('hidden', type !== 'seeker');
+    document.getElementById('companyForm').classList.toggle('hidden', type !== 'company');
+  }
+
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? '👁️' : '🙈';
+  }
+
+  function showAlert(message, type = 'error') {
+    document.getElementById('alertBox').innerHTML = `
+      <div class="alert alert-${type}" style="margin-bottom: 1rem">
+        <span>${message}</span>
+      </div>`;
+  }
+
+  function handleRegister(event) {
+    event.preventDefault();
+    const users = Storage.get('jp_users') || [];
+
+    if (selectedType === 'seeker') {
+      const firstName = document.getElementById('seekerFirstName').value.trim();
+      const lastName = document.getElementById('seekerLastName').value.trim();
+      const email = document.getElementById('seekerEmail').value.trim();
+      const title = document.getElementById('seekerTitle').value.trim();
+      const skillsRaw = document.getElementById('seekerSkills').value.trim();
+      const location = document.getElementById('seekerLocation').value.trim();
+      const password = document.getElementById('seekerPassword').value;
+      const confirm = document.getElementById('seekerConfirm').value;
+
+      if (!validateEmail(email)) { showAlert('Enter a valid email.'); return; }
+      if (!validatePassword(password)) { showAlert('Password must be at least 6 characters.'); return; }
+      if (password !== confirm) { showAlert('Passwords do not match.'); return; }
+      if (users.find(u => u.email === email)) { showAlert('This email is already registered.'); return; }
+
+      const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const fullName = `${firstName} ${lastName}`;
+      const newUser = {
+        id: Date.now(),
+        type: 'seeker',
+        name: fullName,
+        email, password,
+        avatar: firstName.charAt(0).toUpperCase() + lastName.charAt(0).toUpperCase(),
+        title, skills, location,
+        bio: '',
+        education: '',
+        appliedJobs: [],
+        savedJobs: []
+      };
+      users.push(newUser);
+      Storage.set('jp_users', users);
+      setCurrentUser(newUser);
+      showAlert('Account created! Redirecting to your dashboard...', 'success');
+      setTimeout(() => window.location.href = 'seeker-dashboard.html', 900);
+
+    } else {
+      const name = document.getElementById('companyName').value.trim();
+      const email = document.getElementById('companyEmail').value.trim();
+      const password = document.getElementById('companyPassword').value;
+      const industry = document.getElementById('companyIndustry').value;
+      const size = document.getElementById('companySize').value;
+      const location = document.getElementById('companyLocation').value.trim();
+
+      if (!validateEmail(email)) { showAlert('Enter a valid email.'); return; }
+      if (!validatePassword(password)) { showAlert('Password must be at least 6 characters.'); return; }
+      if (users.find(u => u.email === email)) { showAlert('This email is already registered.'); return; }
+
+      const newCompanyId = Date.now();
+      const newCompany = {
+        id: newCompanyId,
+        name,
+        industry,
+        size,
+        location,
+        logo: name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
+        logoGrad: 'linear-gradient(135deg, #6c63ff, #ff6584)',
+        description: `${name} is a growing ${industry} company.`,
+        openJobs: 0,
+        website: ''
+      };
+      COMPANIES_DATA.push(newCompany);
+
+      const newUser = {
+        id: Date.now() + 1,
+        type: 'company',
+        name, email, password,
+        avatar: newCompany.logo,
+        companyId: newCompanyId,
+        industry, size, location,
+        postedJobs: []
+      };
+      users.push(newUser);
+      Storage.set('jp_users', users);
+      setCurrentUser(newUser);
+      showAlert('Company account created! Redirecting to dashboard...', 'success');
+      setTimeout(() => window.location.href = 'company-dashboard.html', 900);
+    }
+  }
+</script>
+</body>
+</html>

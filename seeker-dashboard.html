@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Job Seeker Dashboard - Track applications, find AI-recommended jobs, and manage your profile on JobSpark.">
+  <title>My Dashboard - JobSpark</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">⚡</div>
+    <span>JobSpark</span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="jobs.html">Jobs</a>
+  </div>
+  <div class="nav-actions" id="navActions"></div>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="dashboard-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div id="sidebarUserCard" style="margin-bottom: 1.5rem; padding: 0 0.5rem;"></div>
+    <div class="sidebar-section-title">Navigation</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-link active" onclick="showSection('overview')">
+        <span class="icon">🏠</span> Overview
+      </div>
+      <div class="sidebar-link" onclick="showSection('recommendations')">
+        <span class="icon">🤖</span> AI Recommendations
+      </div>
+      <div class="sidebar-link" onclick="showSection('applications')">
+        <span class="icon">📋</span> My Applications
+      </div>
+      <div class="sidebar-link" onclick="showSection('saved')">
+        <span class="icon">💾</span> Saved Jobs
+      </div>
+      <div class="sidebar-link" onclick="window.location.href='jobs.html'">
+        <span class="icon">🔍</span> Browse Jobs
+      </div>
+    </nav>
+    <div class="sidebar-section-title" style="margin-top: 1rem;">Account</div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-link" onclick="showSection('profile')">
+        <span class="icon">👤</span> My Profile
+      </div>
+      <div class="sidebar-link" onclick="logout()" style="color: #ff4d6d">
+        <span class="icon">🚪</span> Logout
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="dashboard-content">
+    <!-- OVERVIEW -->
+    <div id="sectionOverview">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title" id="welcomeTitle">Dashboard</h1>
+        <p class="dashboard-subtitle" id="welcomeSubtitle">Here's what's happening with your job search</p>
+      </div>
+
+      <div class="dash-stats" id="dashStats"></div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;" id="recentSection">
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            📋 Recent Applications
+          </h3>
+          <div id="recentApplications"></div>
+        </div>
+        <div>
+          <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            💾 Saved Jobs
+          </h3>
+          <div id="recentSaved"></div>
+        </div>
+      </div>
+
+      <!-- Profile Completion -->
+      <div class="card" style="padding: 1.5rem;" id="profileCompletion">
+        <div class="flex-between mb-2">
+          <span style="font-weight: 700; font-size: 0.95rem">Profile Completion</span>
+          <span id="profilePercent" style="font-weight: 700; color: var(--primary-light)"></span>
+        </div>
+        <div class="progress-bar mb-2">
+          <div class="progress-fill" id="profileProgress"></div>
+        </div>
+        <div id="profileTips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- AI RECOMMENDATIONS -->
+    <div id="sectionRecommendations" class="hidden">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">🤖 AI Recommendations</h1>
+        <p class="dashboard-subtitle">Jobs handpicked by our AI based on your profile and skills</p>
+      </div>
+      <div class="ai-box mb-4">
+        <div class="ai-box-header">
+          <div class="ai-icon">🧠</div>
+          <div>
+            <div class="ai-box-title">SmartMatch AI Engine</div>
+            <div class="ai-box-subtitle">Analyzing your profile to find the best opportunities...</div>
+          </div>
+        </div>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);" id="aiInsight">Loading AI insights...</p>
+      </div>
+      <div class="jobs-grid" id="aiRecommendationsGrid"></div>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div id="sectionApplications" class="hidden">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">📋 My Applications</h1>
+        <p class="dashboard-subtitle">Track all your job applications</p>
+      </div>
+      <div id="applicationsList"></div>
+    </div>
+
+    <!-- SAVED JOBS -->
+    <div id="sectionSaved" class="hidden">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">💾 Saved Jobs</h1>
+        <p class="dashboard-subtitle">Jobs you've bookmarked for later</p>
+      </div>
+      <div class="jobs-grid" id="savedJobsGrid"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="sectionProfile" class="hidden">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">👤 My Profile</h1>
+        <p class="dashboard-subtitle">Keep your profile updated to attract better opportunities</p>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;" id="profileSection">
+        <div class="card" style="padding: 1.75rem; grid-column: span 2;">
+          <h3 style="font-weight: 700; margin-bottom: 1.5rem;">Profile Information</h3>
+          <form onsubmit="saveProfile(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="profileName" placeholder="Your full name">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Job Title</label>
+                <input type="text" class="form-control" id="profileTitle" placeholder="e.g. Frontend Developer">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio / Summary</label>
+              <textarea class="form-control" id="profileBio" rows="3" placeholder="Tell companies about yourself..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" class="form-control" id="profileLocation" placeholder="City, State">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Education</label>
+                <input type="text" class="form-control" id="profileEducation" placeholder="e.g. B.Sc Computer Science">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Skills <span style="color: var(--text-muted); font-weight: 400">(comma separated)</span></label>
+              <input type="text" class="form-control" id="profileSkills" placeholder="JavaScript, React, Python...">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ai.js"></script>
+<script>
+  // Auth guard
+  const user = getCurrentUser();
+  if (!user || user.type !== 'seeker') {
+    window.location.href = 'login.html';
+  }
+
+  function showSection(name) {
+    const sections = ['overview', 'recommendations', 'applications', 'saved', 'profile'];
+    sections.forEach(s => {
+      document.getElementById(`section${s.charAt(0).toUpperCase() + s.slice(1)}`).classList.toggle('hidden', s !== name);
+    });
+    document.querySelectorAll('.sidebar-link').forEach((el, i) => el.classList.remove('active'));
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const idx = ['overview', 'recommendations', 'applications', 'saved', 'jobs'].indexOf(name);
+    if (idx !== -1 && sidebarLinks[idx]) sidebarLinks[idx].classList.add('active');
+  }
+
+  function initDashboard() {
+    if (!user) return;
+
+    // Welcome
+    document.getElementById('welcomeTitle').textContent = `Hello, ${user.name.split(' ')[0]}! 👋`;
+    document.getElementById('welcomeSubtitle').textContent = 'Here\'s what\'s happening with your job search today.';
+
+    // Sidebar user card
+    document.getElementById('sidebarUserCard').innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; background: var(--surface2); border-radius: 12px; border: 1px solid var(--border)">
+        <div class="user-avatar" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-weight: 700;">${user.avatar || 'U'}</div>
+        <div style="min-width: 0">
+          <div style="font-weight: 700; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${user.name}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">${user.title || 'Job Seeker'}</div>
+        </div>
+      </div>`;
+
+    // Stats
+    const applied = user.appliedJobs || [];
+    const saved = user.savedJobs || [];
+    const skills = user.skills || [];
+    document.getElementById('dashStats').innerHTML = `
+      <div class="dash-stat-card">
+        <div class="dash-stat-icon" style="background: rgba(108,99,255,0.15)">📋</div>
+        <div class="dash-stat-number">${applied.length}</div>
+        <div class="dash-stat-label">Applications Sent</div>
+      </div>
+      <div class="dash-stat-card">
+        <div class="dash-stat-icon" style="background: rgba(67,233,123,0.15)">💾</div>
+        <div class="dash-stat-number">${saved.length}</div>
+        <div class="dash-stat-label">Saved Jobs</div>
+      </div>
+      <div class="dash-stat-card">
+        <div class="dash-stat-icon" style="background: rgba(56,249,215,0.15)">🎯</div>
+        <div class="dash-stat-number">${skills.length}</div>
+        <div class="dash-stat-label">Listed Skills</div>
+      </div>
+      <div class="dash-stat-card">
+        <div class="dash-stat-icon" style="background: rgba(255,101,132,0.15)">👁️</div>
+        <div class="dash-stat-number">${JOBS_DATA.length}</div>
+        <div class="dash-stat-label">Jobs Available</div>
+      </div>
+    `;
+
+    // Recent applications
+    const recentApplied = applied.slice(-3).reverse().map(id => JOBS_DATA.find(j => j.id === id)).filter(Boolean);
+    const appContainer = document.getElementById('recentApplications');
+    if (recentApplied.length === 0) {
+      appContainer.innerHTML = `<div class="empty-state" style="padding: 1.5rem"><div class="empty-state-icon" style="font-size: 2rem">📋</div><div style="font-size: 0.85rem; color: var(--text-muted)">No applications yet</div></div>`;
+    } else {
+      appContainer.innerHTML = recentApplied.map(job => `
+        <div class="card" style="padding: 1rem; margin-bottom: 0.75rem; cursor: pointer" onclick="viewJob(${job.id})">
+          <div style="display: flex; gap: 0.75rem; align-items: center">
+            <div class="company-logo" style="background: ${job.logoGrad}; width: 36px; height: 36px; border-radius: 8px; font-size: 0.8rem">${job.logo}</div>
+            <div style="flex:1; min-width:0">
+              <div style="font-weight: 700; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center;">${job.title}${job.verified ? '<span title="Verified Job" style="color: #4facfe; margin-left: 0.25rem; font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; background: rgba(79,172,254,0.1); border-radius: 50%;">✓</span>' : ''}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted)">${job.company}</div>
+            </div>
+            <span class="badge badge-success">Applied</span>
+          </div>
+        </div>`).join('');
+    }
+
+    // Recent saved
+    const recentSaved = saved.slice(-3).reverse().map(id => JOBS_DATA.find(j => j.id === id)).filter(Boolean);
+    const savedContainer = document.getElementById('recentSaved');
+    if (recentSaved.length === 0) {
+      savedContainer.innerHTML = `<div class="empty-state" style="padding: 1.5rem"><div class="empty-state-icon" style="font-size: 2rem">💾</div><div style="font-size: 0.85rem; color: var(--text-muted)">No saved jobs yet</div></div>`;
+    } else {
+      savedContainer.innerHTML = recentSaved.map(job => `
+        <div class="card" style="padding: 1rem; margin-bottom: 0.75rem; cursor: pointer" onclick="viewJob(${job.id})">
+          <div style="display: flex; gap: 0.75rem; align-items: center">
+            <div class="company-logo" style="background: ${job.logoGrad}; width: 36px; height: 36px; border-radius: 8px; font-size: 0.8rem">${job.logo}</div>
+            <div style="flex:1; min-width:0">
+              <div style="font-weight: 700; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center;">${job.title}${job.verified ? '<span title="Verified Job" style="color: #4facfe; margin-left: 0.25rem; font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; background: rgba(79,172,254,0.1); border-radius: 50%;">✓</span>' : ''}</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted)">${job.company}</div>
+            </div>
+            <span class="badge badge-primary">Saved</span>
+          </div>
+        </div>`).join('');
+    }
+
+    // Profile completion
+    let completedFields = 0;
+    const totalFields = 5;
+    const tips = [];
+    if (user.name) completedFields++;
+    if (user.title) completedFields++; else tips.push('Add job title');
+    if ((user.skills || []).length > 0) completedFields++; else tips.push('Add skills');
+    if (user.bio) completedFields++; else tips.push('Write a bio');
+    if (user.education) completedFields++; else tips.push('Add education');
+    const pct = Math.round((completedFields / totalFields) * 100);
+    document.getElementById('profilePercent').textContent = `${pct}%`;
+    document.getElementById('profileProgress').style.width = `${pct}%`;
+    document.getElementById('profileTips').innerHTML = tips.slice(0, 3).map(t =>
+      `<span class="badge badge-warning" style="cursor: pointer" onclick="showSection('profile')">+ ${t}</span>`).join('');
+
+    // AI Recommendations
+    const recommended = AIEngine.getJobRecommendations(user, JOBS_DATA, 6);
+    document.getElementById('aiRecommendationsGrid').innerHTML = recommended.map(job => AIEngine.buildRecommendationCard(job)).join('');
+    const topMatch = recommended[0];
+    document.getElementById('aiInsight').textContent = topMatch
+      ? `Based on your ${(user.skills || []).length} listed skills, we found ${recommended.length} great matches. Your top match is "${topMatch.title}" with an AI score of ${topMatch.aiScore || 'N/A'}%.`
+      : 'Add skills to your profile to get better job recommendations.';
+
+    // Applications list
+    const allApplied = applied.map(id => JOBS_DATA.find(j => j.id === id)).filter(Boolean);
+    document.getElementById('applicationsList').innerHTML = allApplied.length === 0
+      ? `<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title">No Applications Yet</div><div class="empty-state-text">Start applying to jobs to track them here.</div><a href="jobs.html" class="btn btn-primary">Browse Jobs</a></div>`
+      : allApplied.map(job => `
+        <div class="card" style="padding: 1.25rem; margin-bottom: 1rem; cursor: pointer" onclick="viewJob(${job.id})">
+          <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap">
+            <div class="company-logo" style="background: ${job.logoGrad}; width: 48px; height: 48px; border-radius: 12px">${job.logo}</div>
+            <div style="flex:1; min-width:180px">
+              <div style="font-weight: 700; margin-bottom: 0.2rem; display: flex; align-items: center;">${job.title}${job.verified ? '<span title="Verified Job" style="color: #4facfe; margin-left: 0.35rem; font-size: 1.1em; display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; background: rgba(79,172,254,0.1); border-radius: 50%;">✓</span>' : ''}</div>
+              <div style="font-size: 0.85rem; color: var(--primary-light)">${job.company}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem">📍 ${job.location} · ${job.type}</div>
+            </div>
+            <div style="text-align: right; flex-shrink: 0">
+              <span class="badge badge-success" style="margin-bottom: 0.3rem">✅ Applied</span>
+              <div style="font-size: 0.75rem; color: var(--text-muted)">${job.salary}</div>
+            </div>
+          </div>
+        </div>`).join('');
+
+    // Saved Jobs Grid
+    const allSaved = saved.map(id => JOBS_DATA.find(j => j.id === id)).filter(Boolean);
+    document.getElementById('savedJobsGrid').innerHTML = allSaved.length === 0
+      ? `<div class="empty-state" style="grid-column: span 3"><div class="empty-state-icon">💾</div><div class="empty-state-title">No Saved Jobs</div><div class="empty-state-text">Save jobs while browsing to review them later.</div><a href="jobs.html" class="btn btn-primary">Browse Jobs</a></div>`
+      : allSaved.map(buildJobCard).join('');
+
+    // Profile form
+    document.getElementById('profileName').value = user.name || '';
+    document.getElementById('profileTitle').value = user.title || '';
+    document.getElementById('profileBio').value = user.bio || '';
+    document.getElementById('profileLocation').value = user.location || '';
+    document.getElementById('profileEducation').value = user.education || '';
+    document.getElementById('profileSkills').value = (user.skills || []).join(', ');
+  }
+
+  function saveProfile(e) {
+    e.preventDefault();
+    const users = Storage.get('jp_users') || [];
+    const idx = users.findIndex(u => u.id === user.id);
+    if (idx === -1) return;
+
+    const skillsRaw = document.getElementById('profileSkills').value;
+    users[idx].name = document.getElementById('profileName').value;
+    users[idx].title = document.getElementById('profileTitle').value;
+    users[idx].bio = document.getElementById('profileBio').value;
+    users[idx].location = document.getElementById('profileLocation').value;
+    users[idx].education = document.getElementById('profileEducation').value;
+    users[idx].skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+    Storage.set('jp_users', users);
+    setCurrentUser(users[idx]);
+    showToast('Profile updated successfully! 🎉', 'success');
+    // Reload data
+    location.reload();
+  }
+
+  initDashboard();
+</script>
+</body>
+</html>

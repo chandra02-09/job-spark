@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JobSpark - Find your dream job or hire top talent. AI-powered job portal connecting companies and job seekers.">
+  <title>JobSpark - Find Your Dream Job</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">⚡</div>
+    <span>JobSpark</span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html" class="active" id="navHome">Home</a>
+    <a href="jobs.html" id="navJobs">Jobs</a>
+    <a href="jobs.html?tab=companies" id="navCompanies">Companies</a>
+  </div>
+  <div class="nav-actions" id="navActions">
+    <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+  </div>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-content container">
+    <div class="hero-tag">
+      <span>🤖</span> AI-Powered Job Matching
+    </div>
+    <h1 class="hero-title">
+      Find Your<br>
+      <span class="gradient-text">Dream Career</span><br>
+      Today
+    </h1>
+    <p class="hero-subtitle">
+      Connect with top companies, discover matching opportunities, and get AI-powered course recommendations to bridge your skill gaps.
+    </p>
+    <div class="hero-actions">
+      <a href="jobs.html" class="btn btn-primary btn-lg">🔍 Browse Jobs</a>
+      <a href="register.html" class="btn btn-secondary btn-lg">🚀 Post a Job</a>
+    </div>
+    <div class="hero-search">
+      <div class="search-container" style="margin: 0 auto">
+        <div class="search-field">
+          <span>🔍</span>
+          <input type="text" id="heroKeyword" placeholder="Job title, keyword, or company...">
+        </div>
+        <div class="search-field">
+          <span>📍</span>
+          <input type="text" id="heroLocation" placeholder="Location or Remote">
+        </div>
+        <button class="btn btn-primary" onclick="heroSearch()">Search Jobs</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="section" style="padding-top: 2rem; padding-bottom: 2rem; position: relative; z-index:1">
+  <div class="container">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <span class="stat-number" data-count="18500" id="statJobs">0</span>
+        <div class="stat-label">Active Jobs</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-count="4200" id="statCompanies">0</span>
+        <div class="stat-label">Companies Hiring</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-count="95000" id="statCandidates">0</span>
+        <div class="stat-label">Job Seekers</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" data-count="87" id="statSuccess">0</span>
+        <div class="stat-label">% Success Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOB CATEGORIES -->
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">🗂️ Explore</div>
+      <h2 class="section-title">Browse by <span>Category</span></h2>
+      <p class="section-subtitle">Explore opportunities across different industries and find your perfect fit.</p>
+    </div>
+    <div id="categoriesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem;"></div>
+  </div>
+</section>
+
+<!-- FEATURED JOBS -->
+<section class="section" style="padding-top: 1rem" id="featuredJobs">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">⭐ Featured</div>
+      <h2 class="section-title">Featured <span>Job Listings</span></h2>
+      <p class="section-subtitle">Hand-picked opportunities from top companies actively hiring right now.</p>
+    </div>
+    <div class="jobs-grid" id="featuredJobsGrid"></div>
+    <div style="text-align: center; margin-top: 2.5rem;">
+      <a href="jobs.html" class="btn btn-outline btn-lg">View All Jobs →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="howItWorks" style="background: rgba(255,255,255,0.02); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">📖 How It Works</div>
+      <h2 class="section-title">Get Hired in <span>3 Simple Steps</span></h2>
+      <p class="section-subtitle">Our AI-powered platform makes your job search smarter and faster.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;" id="stepsGrid">
+      <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+        <div style="width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.5rem;">👤</div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Create Your Profile</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7;">Add your skills, education, and experience. Our AI analyzes your profile to find the best matches.</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+        <div style="width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg, var(--secondary), #c91665); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.5rem;">🔍</div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Discover Opportunities</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7;">Browse thousands of jobs with smart filters. Get AI-powered recommendations tailored to your skills.</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+        <div style="width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1.5rem;">🚀</div>
+        <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Apply & Get Hired</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7;">Apply with one click. Track your applications and receive updates directly from employers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOP COMPANIES -->
+<section class="section" id="topCompanies">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">🏢 Companies</div>
+      <h2 class="section-title">Top <span>Companies Hiring</span></h2>
+      <p class="section-subtitle">Join the world's leading companies and innovative startups.</p>
+    </div>
+    <div class="companies-grid" id="companiesGrid"></div>
+    <div style="text-align: center; margin-top: 2.5rem">
+      <a href="jobs.html?tab=companies" class="btn btn-outline btn-lg">View All Companies →</a>
+    </div>
+  </div>
+</section>
+
+<!-- AI FEATURE BANNER -->
+<section class="section" style="padding-top: 1rem;">
+  <div class="container">
+    <div style="background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(255,101,132,0.1)); border: 1px solid rgba(108,99,255,0.3); border-radius: var(--radius-lg); padding: 3rem 2.5rem; display: flex; align-items: center; gap: 3rem; flex-wrap: wrap;">
+      <div style="font-size: 5rem; flex-shrink: 0;">🤖</div>
+      <div style="flex: 1; min-width: 280px;">
+        <div class="section-tag" style="margin-bottom: 1rem; display: inline-flex;">✨ AI-Powered Feature</div>
+        <h2 style="font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; margin-bottom: 1rem;">SmartMatch AI Analyzes<br>Your Skill Gaps</h2>
+        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem; font-size: 0.95rem;">When you view a job, our AI instantly compares your profile with requirements and recommends free courses to help you bridge any skill gaps — boosting your chances of getting hired.</p>
+        <a href="register.html" class="btn btn-primary btn-lg">Get Started Free →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        <div class="logo-icon">⚡</div>
+        <span>JobSpark</span>
+      </div>
+      <p>Your AI-powered career companion. Connecting talent with opportunity, one spark at a time.</p>
+      <div class="social-links" style="margin-top: 1.5rem">
+        <a href="#" class="social-link">🐦</a>
+        <a href="#" class="social-link">💼</a>
+        <a href="#" class="social-link">📘</a>
+        <a href="#" class="social-link">📸</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">For Job Seekers</div>
+      <div class="footer-links">
+        <a href="jobs.html">Browse Jobs</a>
+        <a href="register.html">Create Profile</a>
+        <a href="seeker-dashboard.html">Dashboard</a>
+        <a href="#">Career Advice</a>
+        <a href="#">Salary Guide</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">For Employers</div>
+      <div class="footer-links">
+        <a href="register.html">Post a Job</a>
+        <a href="company-dashboard.html">Company Dashboard</a>
+        <a href="#">Hiring Solutions</a>
+        <a href="#">Pricing</a>
+        <a href="#">Recruitment Tools</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">Company</div>
+      <div class="footer-links">
+        <a href="#">About Us</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 JobSpark. All rights reserved.</span>
+    <span>Made with ❤️ for job seekers everywhere</span>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Init particles
+  createParticles('particles', 20);
+
+  // Render categories
+  const catGrid = document.getElementById('categoriesGrid');
+  if (catGrid) {
+    catGrid.innerHTML = CATEGORIES.map(cat => `
+      <div class="card" style="text-align: center; cursor: pointer; padding: 1.75rem 1rem;" onclick="window.location.href='jobs.html?category=${encodeURIComponent(cat.name)}'">
+        <div style="font-size: 2rem; margin-bottom: 0.75rem;">${cat.icon}</div>
+        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem;">${cat.name}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted)">${cat.count} jobs</div>
+      </div>
+    `).join('');
+  }
+
+  // Render featured jobs (first 6)
+  const featuredGrid = document.getElementById('featuredJobsGrid');
+  if (featuredGrid) {
+    featuredGrid.innerHTML = JOBS_DATA.slice(0, 6).map(buildJobCard).join('');
+  }
+
+  // Render companies
+  const companiesGrid = document.getElementById('companiesGrid');
+  if (companiesGrid) {
+    companiesGrid.innerHTML = COMPANIES_DATA.map(c => `
+      <div class="company-card animate-fade-in" onclick="window.location.href='jobs.html?company=${c.id}'">
+        <div class="company-logo-lg" style="background: ${c.logoGrad}">${c.logo}</div>
+        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.35rem;">${c.name}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">${c.industry}</div>
+        <span class="badge badge-primary">${c.openJobs} open jobs</span>
+      </div>
+    `).join('');
+  }
+
+  // Animate stats on scroll
+  const statObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const nums = [
+          { el: document.getElementById('statJobs'), n: 18500, suffix: '+' },
+          { el: document.getElementById('statCompanies'), n: 4200, suffix: '+' },
+          { el: document.getElementById('statCandidates'), n: 95000, suffix: '+' },
+          { el: document.getElementById('statSuccess'), n: 87, suffix: '%' }
+        ];
+        nums.forEach(({ el, n, suffix }) => {
+          if (el) {
+            let start = 0;
+            const step = n / 80;
+            const timer = setInterval(() => {
+              start += step;
+              if (start >= n) {
+                el.textContent = n.toLocaleString() + suffix;
+                clearInterval(timer);
+              } else {
+                el.textContent = Math.floor(start).toLocaleString() + suffix;
+              }
+            }, 20);
+          }
+        });
+        statObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const statsGrid = document.getElementById('statsGrid');
+  if (statsGrid) statObserver.observe(statsGrid);
+
+  setTimeout(initScrollAnimations, 100);
+
+  // Hero search
+  function heroSearch() {
+    const keyword = document.getElementById('heroKeyword').value;
+    const location = document.getElementById('heroLocation').value;
+    let url = 'jobs.html';
+    const params = [];
+    if (keyword) params.push(`keyword=${encodeURIComponent(keyword)}`);
+    if (location) params.push(`location=${encodeURIComponent(location)}`);
+    if (params.length) url += '?' + params.join('&');
+    window.location.href = url;
+  }
+
+  document.getElementById('heroKeyword')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') heroSearch();
+  });
+  document.getElementById('heroLocation')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') heroSearch();
+  });
+</script>
+</body>
+</html>
