@@ -219,22 +219,23 @@
   </div>
 </div>
 
-<script src="js/data.js"></script>
+<script src="js/api.js"></script>
 <script src="js/app.js"></script>
 <script>
+  let user;
+  let allJobs = [];
+  let allUsers = [];
+
   // Auth guard - admin only
-  const user = getCurrentUser();
-  if (!user || user.type !== 'admin') {
-    window.location.href = 'login.html';
+  async function checkAuth() {
+    user = await window.getCurrentUser();
+    if (!user || user.type !== 'admin') {
+      window.location.href = 'login.html';
+    } else {
+      initDashboard();
+    }
   }
-
-  // Get all jobs including custom from localStorage
-  let allJobs = [...JOBS_DATA];
-  const customJobs = Storage.get('jp_custom_jobs') || [];
-  allJobs = [...allJobs, ...customJobs];
-
-  // Get all users from localStorage
-  let allUsers = Storage.get('jp_users') || [];
+  checkAuth();
 
   function showSection(name) {
     ['overview', 'users', 'jobs', 'verified'].forEach(s => {
@@ -249,7 +250,17 @@
     if (name === 'verified') renderVerifiedJobs();
   }
 
-  function initDashboard() {
+  async function initDashboard() {
+    try {
+      const [jobsRes, usersRes] = await Promise.all([
+        window.API.Jobs.list({ limit: 1000 }),
+        window.API.Users.list()
+      ]);
+      allJobs = jobsRes.jobs || [];
+      allUsers = usersRes || [];
+    } catch(err) {
+      console.error(err);
+    }
     // Sidebar user card
     document.getElementById('sidebarAdminCard').innerHTML = `
       <div style="display: flex; align-items: center; gap: 0.75rem; padding: 1rem; background: var(--surface2); border-radius: 12px; border: 1px solid var(--border)">
@@ -339,7 +350,7 @@
           ${u.type === 'admin' ? '🛡️ Platform Admin' : ''}
         </td>
         <td>
-          ${u.type !== 'admin' ? `<button class="action-btn action-btn-danger" onclick="deleteUser(${u.id})">🗑 Remove</button>` : '<span style="font-size:0.75rem;color:var(--text-muted)">Protected</span>'}
+          ${u.type !== 'admin' ? `<button class="action-btn action-btn-danger" onclick="deleteUser('${u._id}')">🗑 Remove</button>` : '<span style="font-size:0.75rem;color:var(--text-muted)">Protected</span>'}
         </td>
       </tr>`).join('');
   }
@@ -353,18 +364,19 @@
   }
 
   function deleteUser(userId) {
-    if (userId === 999) { showToast('Cannot delete the admin account!', 'warning'); return; }
     document.getElementById('deleteModalTitle').textContent = 'Delete User';
     document.getElementById('deleteModalMessage').textContent = 'Are you sure you want to remove this user? This action cannot be undone.';
-    openModal('deleteModal');
-    document.getElementById('confirmDeleteBtn').onclick = () => {
-      allUsers = allUsers.filter(u => u.id !== userId);
-      Storage.set('jp_users', allUsers);
-      closeModal('deleteModal');
-      showToast('User removed successfully.', 'success');
-      renderUsersTable(allUsers);
-      document.getElementById('adminStats').innerHTML = ''; // refresh
-      initDashboard();
+    window.openModal('deleteModal');
+    document.getElementById('confirmDeleteBtn').onclick = async () => {
+      try {
+        await window.API.Users.delete(userId);
+        window.closeModal('deleteModal');
+        window.showToast('User removed successfully.', 'success');
+        initDashboard();
+        showSection('users');
+      } catch(err) {
+        window.showToast(err.message, 'error');
+      }
     };
   }
 
@@ -390,8 +402,8 @@
         </td>
         <td>
           <div style="display: flex; gap: 0.4rem;">
-            <button class="action-btn action-btn-primary" onclick="viewJob(${j.id})">👁 View</button>
-            <button class="action-btn action-btn-danger" onclick="deleteJobAdmin(${j.id})">🗑 Delete</button>
+            <button class="action-btn action-btn-primary" onclick="window.viewJob('${j._id}')">👁 View</button>
+            <button class="action-btn action-btn-danger" onclick="deleteJobAdmin('${j._id}')">🗑 Delete</button>
           </div>
         </td>
       </tr>`).join('');
@@ -405,40 +417,34 @@
     renderJobsTable(filtered);
   }
 
-  function toggleVerified(jobId) {
-    // Toggle in JOBS_DATA
-    const idx = JOBS_DATA.findIndex(j => j.id === jobId);
-    if (idx !== -1) JOBS_DATA[idx].verified = !JOBS_DATA[idx].verified;
-    // Toggle in allJobs
-    const aIdx = allJobs.findIndex(j => j.id === jobId);
-    if (aIdx !== -1) allJobs[aIdx].verified = !allJobs[aIdx].verified;
-    // If it's a custom job, update localStorage too
-    const custom = Storage.get('jp_custom_jobs') || [];
-    const cIdx = custom.findIndex(j => j.id === jobId);
-    if (cIdx !== -1) {
-      custom[cIdx].verified = !custom[cIdx].verified;
-      Storage.set('jp_custom_jobs', custom);
+  async function toggleVerified(jobId) {
+    const job = allJobs.find(j => j._id === jobId);
+    if (!job) return;
+    try {
+      await window.API.Jobs.update(jobId, { verified: !job.verified });
+      window.showToast(`"${job.title}" is now ${!job.verified ? '✅ Verified' : '○ Unverified'}.`, 'success');
+      initDashboard();
+      showSection('jobs');
+    } catch(err) {
+      window.showToast(err.message, 'error');
     }
-    const job = allJobs.find(j => j.id === jobId);
-    showToast(`"${job.title}" is now ${job.verified ? '✅ Verified' : '○ Unverified'}.`, 'success');
-    renderJobsTable(allJobs);
-    initDashboard(); // refresh stats
   }
 
   function deleteJobAdmin(jobId) {
-    const job = allJobs.find(j => j.id === jobId);
+    const job = allJobs.find(j => j._id === jobId);
     document.getElementById('deleteModalTitle').textContent = 'Delete Job';
     document.getElementById('deleteModalMessage').textContent = `Are you sure you want to delete "${job?.title}"? This cannot be undone.`;
-    openModal('deleteModal');
-    document.getElementById('confirmDeleteBtn').onclick = () => {
-      allJobs = allJobs.filter(j => j.id !== jobId);
-      // Also remove from custom jobs if applicable
-      const custom = Storage.get('jp_custom_jobs') || [];
-      Storage.set('jp_custom_jobs', custom.filter(j => j.id !== jobId));
-      closeModal('deleteModal');
-      showToast('Job deleted successfully.', 'success');
-      renderJobsTable(allJobs);
-      initDashboard();
+    window.openModal('deleteModal');
+    document.getElementById('confirmDeleteBtn').onclick = async () => {
+      try {
+        await window.API.Jobs.delete(jobId);
+        window.closeModal('deleteModal');
+        window.showToast('Job deleted successfully.', 'success');
+        initDashboard();
+        showSection('jobs');
+      } catch(err) {
+        window.showToast(err.message, 'error');
+      }
     };
   }
 
@@ -471,14 +477,12 @@
           <div style="font-weight: 700; color: var(--accent); font-size: 0.9rem;">${j.salary}</div>
           <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">${j.applicants || 0} applicants</div>
           <div style="display: flex; gap: 0.5rem; margin-top: 0.6rem; justify-content: flex-end;">
-            <button class="action-btn action-btn-danger" onclick="toggleVerified(${j.id})">Remove Badge</button>
-            <button class="action-btn action-btn-primary" onclick="viewJob(${j.id})">View</button>
+            <button class="action-btn action-btn-danger" onclick="toggleVerified('${j._id}')">Remove Badge</button>
+            <button class="action-btn action-btn-primary" onclick="window.viewJob('${j._id}')">View</button>
           </div>
         </div>
       </div>`).join('');
   }
-
-  initDashboard();
 </script>
 </body>
 </html>

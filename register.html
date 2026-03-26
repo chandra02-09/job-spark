@@ -202,7 +202,7 @@
   </div>
 </main>
 
-<script src="js/data.js"></script>
+<script src="js/api.js"></script>
 <script src="js/app.js"></script>
 <script>
   createParticles('particlesBg', 12);
@@ -229,9 +229,8 @@
       </div>`;
   }
 
-  function handleRegister(event) {
+  async function handleRegister(event) {
     event.preventDefault();
-    const users = Storage.get('jp_users') || [];
 
     if (selectedType === 'seeker') {
       const firstName = document.getElementById('seekerFirstName').value.trim();
@@ -246,27 +245,27 @@
       if (!validateEmail(email)) { showAlert('Enter a valid email.'); return; }
       if (!validatePassword(password)) { showAlert('Password must be at least 6 characters.'); return; }
       if (password !== confirm) { showAlert('Passwords do not match.'); return; }
-      if (users.find(u => u.email === email)) { showAlert('This email is already registered.'); return; }
 
       const skills = skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
       const fullName = `${firstName} ${lastName}`;
-      const newUser = {
-        id: Date.now(),
-        type: 'seeker',
-        name: fullName,
-        email, password,
-        avatar: firstName.charAt(0).toUpperCase() + lastName.charAt(0).toUpperCase(),
-        title, skills, location,
-        bio: '',
-        education: '',
-        appliedJobs: [],
-        savedJobs: []
-      };
-      users.push(newUser);
-      Storage.set('jp_users', users);
-      setCurrentUser(newUser);
-      showAlert('Account created! Redirecting to your dashboard...', 'success');
-      setTimeout(() => window.location.href = 'seeker-dashboard.html', 900);
+
+      try {
+        await window.API.Auth.register({
+          type: 'seeker',
+          name: fullName,
+          email,
+          password,
+          title,
+          skills,
+          location,
+          bio: '',
+          education: ''
+        });
+        showAlert('Account created! Redirecting to your dashboard...', 'success');
+        setTimeout(() => window.location.href = 'seeker-dashboard.html', 900);
+      } catch (err) {
+        showAlert(err.message || 'Registration failed.');
+      }
 
     } else {
       const name = document.getElementById('companyName').value.trim();
@@ -278,37 +277,22 @@
 
       if (!validateEmail(email)) { showAlert('Enter a valid email.'); return; }
       if (!validatePassword(password)) { showAlert('Password must be at least 6 characters.'); return; }
-      if (users.find(u => u.email === email)) { showAlert('This email is already registered.'); return; }
 
-      const newCompanyId = Date.now();
-      const newCompany = {
-        id: newCompanyId,
-        name,
-        industry,
-        size,
-        location,
-        logo: name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2),
-        logoGrad: 'linear-gradient(135deg, #6c63ff, #ff6584)',
-        description: `${name} is a growing ${industry} company.`,
-        openJobs: 0,
-        website: ''
-      };
-      COMPANIES_DATA.push(newCompany);
-
-      const newUser = {
-        id: Date.now() + 1,
-        type: 'company',
-        name, email, password,
-        avatar: newCompany.logo,
-        companyId: newCompanyId,
-        industry, size, location,
-        postedJobs: []
-      };
-      users.push(newUser);
-      Storage.set('jp_users', users);
-      setCurrentUser(newUser);
-      showAlert('Company account created! Redirecting to dashboard...', 'success');
-      setTimeout(() => window.location.href = 'company-dashboard.html', 900);
+      try {
+        await window.API.Auth.register({
+          type: 'company',
+          name,
+          email,
+          password,
+          industry,
+          size,
+          location
+        });
+        showAlert('Company account created! Redirecting to dashboard...', 'success');
+        setTimeout(() => window.location.href = 'company-dashboard.html', 900);
+      } catch (err) {
+        showAlert(err.message || 'Registration failed.');
+      }
     }
   }
 </script>

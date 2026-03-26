@@ -2,23 +2,43 @@
 //  JOB PORTAL - CORE APP LOGIC
 // ============================================
 
-// ---- AUTH STATE ----
-function getCurrentUser() {
-  return Storage.get('jp_current_user');
-}
+const CATEGORIES = [
+  { name: "Technology", icon: "💻", count: 47 },
+  { name: "Design", icon: "🎨", count: 23 },
+  { name: "Data & AI", icon: "🤖", count: 31 },
+  { name: "Marketing", icon: "📣", count: 18 },
+  { name: "Management", icon: "📊", count: 15 },
+  { name: "Finance", icon: "💰", count: 12 },
+  { name: "Security", icon: "🔒", count: 9 },
+  { name: "Healthcare", icon: "🏥", count: 7 }
+];
 
-function setCurrentUser(user) {
-  Storage.set('jp_current_user', user);
-}
+const AI_SKILL_COURSES = {
+  "React": [
+    { platform: "Udemy", name: "The Complete React Developer Course", url: "#", tag: "Bestseller" },
+    { platform: "Coursera", name: "React Basics by Meta", url: "#", tag: "Free Audit" },
+    { platform: "freeCodeCamp", name: "React Full Course 2024", url: "#", tag: "Free" }
+  ],
+  "TypeScript": [
+    { platform: "Udemy", name: "Understanding TypeScript", url: "#", tag: "Popular" }
+  ],
+  "Python": [
+    { platform: "Coursera", name: "Python for Everybody", url: "#", tag: "Free Audit" },
+    { platform: "freeCodeCamp", name: "Python Full Course", url: "#", tag: "Free" }
+  ],
+  "default": [
+    { platform: "Coursera", name: "IBM Professional Certificate Programs", url: "#", tag: "Popular" },
+    { platform: "Udemy", name: "Skill-Specific Bootcamps", url: "#", tag: "Various" }
+  ]
+};
 
 function logout() {
-  Storage.remove('jp_current_user');
-  window.location.href = 'index.html';
+  window.API.Auth.logout();
 }
 
 // ---- NAV ----
-function updateNavForUser() {
-  const user = getCurrentUser();
+async function updateNavForUser() {
+  const user = await window.getCurrentUser();
   const navActions = document.getElementById('navActions');
   if (!navActions) return;
   
@@ -218,51 +238,41 @@ function formatNumber(n) {
 }
 
 // ---- SAVE JOB ----
-function saveJob(jobId) {
-  const user = getCurrentUser();
-  if (!user || user.type !== 'seeker') {
-    showToast('Please login as a job seeker to save jobs.', 'warning');
-    return;
+async function saveJob(jobId) {
+  try {
+    const user = await window.getCurrentUser();
+    if (!user || user.type !== 'seeker') {
+      showToast('Please login as a job seeker to save jobs.', 'warning');
+      return;
+    }
+    const res = await window.API.Users.toggleSave(jobId);
+    showToast(res.action === 'saved' ? 'Job saved successfully! 💾' : 'Job removed from saved!', 'success');
+  } catch (err) {
+    showToast(err.message, 'error');
   }
-  const users = Storage.get('jp_users') || [];
-  const userIndex = users.findIndex(u => u.id === user.id);
-  if (userIndex === -1) return;
-  
-  const saved = users[userIndex].savedJobs || [];
-  if (saved.includes(jobId)) {
-    showToast('Job already saved!', 'info');
-    return;
-  }
-  saved.push(jobId);
-  users[userIndex].savedJobs = saved;
-  Storage.set('jp_users', users);
-  setCurrentUser(users[userIndex]);
-  showToast('Job saved successfully! 💾', 'success');
 }
 
 // ---- APPLY JOB ----
-function applyForJob(jobId) {
-  const user = getCurrentUser();
-  if (!user || user.type !== 'seeker') {
-    showToast('Please login as a job seeker to apply.', 'warning');
-    setTimeout(() => window.location.href = 'login.html', 1500);
-    return;
+async function applyForJob(jobId, coverLetter = '') {
+  try {
+    const user = await window.getCurrentUser();
+    if (!user || user.type !== 'seeker') {
+      showToast('Please login as a job seeker to apply.', 'warning');
+      setTimeout(() => window.location.href = 'login.html', 1500);
+      return;
+    }
+    await window.API.Applications.apply(jobId, coverLetter);
+    showToast('Application submitted successfully! 🎉', 'success');
+    return true;
+  } catch (err) {
+    if (err.message.includes('seeker')) {
+      showToast('Please login as a job seeker to apply.', 'warning');
+      setTimeout(() => window.location.href = 'login.html', 1500);
+    } else {
+      showToast(err.message, 'info');
+    }
+    return false;
   }
-  const users = Storage.get('jp_users') || [];
-  const userIndex = users.findIndex(u => u.id === user.id);
-  if (userIndex === -1) return;
-  
-  const applied = users[userIndex].appliedJobs || [];
-  if (applied.includes(jobId)) {
-    showToast('You already applied for this job!', 'info');
-    return;
-  }
-  applied.push(jobId);
-  users[userIndex].appliedJobs = applied;
-  Storage.set('jp_users', users);
-  setCurrentUser(users[userIndex]);
-  showToast('Application submitted successfully! 🎉', 'success');
-  return true;
 }
 
 // ---- SEARCH FILTER ----

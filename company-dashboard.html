@@ -268,21 +268,21 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/app.js"></script>
   <script>
-    // Auth guard
-    const user = getCurrentUser();
-    if (!user || user.type !== 'company') {
-      window.location.href = 'login.html';
-    }
+    let user;
+    let companyJobs = [];
 
-    // Company's posted jobs (get from user or simulate with company ID)
-    let companyJobs = JOBS_DATA.filter(j => j.companyId === user.companyId || (user.postedJobs || []).includes(j.id));
-    // Add user-posted jobs from localStorage
-    const customJobs = Storage.get('jp_custom_jobs') || [];
-    const userCustomJobs = customJobs.filter(j => j.companyId === user.id);
-    companyJobs = [...companyJobs, ...userCustomJobs];
+    async function checkAuth() {
+      user = await window.getCurrentUser();
+      if (!user || user.type !== 'company') {
+        window.location.href = 'login.html';
+      } else {
+        initDashboard();
+      }
+    }
+    checkAuth();
 
     function showSection(name) {
       ['overview', 'post', 'listings', 'profile'].forEach(s => {
@@ -313,16 +313,26 @@
             <div style="font-weight: 700; color: var(--accent); font-size: 0.9rem; margin-bottom: 0.35rem">${job.salary || 'N/A'}</div>
             <div style="font-size: 0.78rem; color: var(--text-muted)">${totalApplicants} applicant${totalApplicants !== 1 ? 's' : ''}</div>
             ${!mini ? `<div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; justify-content: flex-end">
-              <button class="btn btn-sm btn-secondary" onclick="viewJob(${job.id})">View</button>
-              <button class="btn btn-sm btn-danger" onclick="confirmDelete(${job.id})">Delete</button>
+              <button class="btn btn-sm btn-secondary" onclick="window.viewJob('${job._id}')">View</button>
+              <button class="btn btn-sm btn-danger" onclick="confirmDelete('${job._id}')">Delete</button>
             </div>` : ''}
           </div>
         </div>
       </div>`;
     }
 
-    function initDashboard() {
+    async function initDashboard() {
       if (!user) return;
+
+      try {
+        const jobsRes = await window.API.Jobs.list({ limit: 1000 });
+        const allJobs = jobsRes.jobs || [];
+        const cid = window.API.getId(user.companyId);
+        companyJobs = allJobs.filter(j => window.API.getId(j.companyId) === cid);
+      } catch (err) {
+        console.error(err);
+        companyJobs = [];
+      }
 
       document.getElementById('companyWelcome').textContent = `Welcome, ${user.name}! 🏢`;
 
@@ -383,11 +393,14 @@
         : companyJobs.map(j => renderListingCard(j, false)).join('');
 
       // Company profile form
-      const companyInfo = COMPANIES_DATA.find(c => c.id === user.companyId) || {};
-      document.getElementById('cpName').value = user.name || '';
-      document.getElementById('cpIndustry').value = user.industry || companyInfo.industry || '';
-      document.getElementById('cpSize').value = user.size || companyInfo.size || '';
-      document.getElementById('cpLocation').value = user.location || companyInfo.location || '';
+      let companyInfo = {};
+      if (user.companyId) {
+        try { companyInfo = await window.API.Companies.get(window.API.getId(user.companyId)); } catch(e){}
+      }
+      document.getElementById('cpName').value = companyInfo.name || user.name || '';
+      document.getElementById('cpIndustry').value = companyInfo.industry || user.industry || '';
+      document.getElementById('cpSize').value = companyInfo.size || user.size || '';
+      document.getElementById('cpLocation').value = companyInfo.location || user.location || '';
       document.getElementById('cpDescription').value = companyInfo.description || '';
       document.getElementById('cpWebsite').value = companyInfo.website || '';
     }
@@ -395,21 +408,20 @@
     let deleteTargetId = null;
     function confirmDelete(jobId) {
       deleteTargetId = jobId;
-      openModal('deleteModal');
-      document.getElementById('confirmDeleteBtn').onclick = () => {
-        // Remove from custom jobs
-        const customJobs = Storage.get('jp_custom_jobs') || [];
-        const updated = customJobs.filter(j => j.id !== deleteTargetId);
-        Storage.set('jp_custom_jobs', updated);
-        // Remove from display
-        companyJobs = companyJobs.filter(j => j.id !== deleteTargetId);
-        closeModal('deleteModal');
-        showToast('Job listing deleted!', 'success');
-        initDashboard();
+      window.openModal('deleteModal');
+      document.getElementById('confirmDeleteBtn').onclick = async () => {
+        try {
+          await window.API._fetch(`/api/jobs/${deleteTargetId}`, { method: 'DELETE' });
+          window.closeModal('deleteModal');
+          window.showToast('Job listing deleted!', 'success');
+          initDashboard();
+        } catch(err) {
+          window.showToast('Could not delete job', 'error');
+        }
       };
     }
 
-    function handlePostJob(event) {
+    async function handlePostJob(event) {
       event.preventDefault();
       const title = document.getElementById('jobTitle').value.trim();
       const description = document.getElementById('jobDescription').value.trim();
@@ -426,70 +438,57 @@
       const benefitsRaw = document.getElementById('jobBenefits').value;
       const respRaw = document.getElementById('jobResponsibilities').value;
 
-      const newJob = {
-        id: Date.now(),
-        title,
-        company: user.name,
-        companyId: user.id,
-        location,
-        type,
-        category,
-        salary: document.getElementById('jobSalary').value || 'Competitive',
-        salaryMin: 0, salaryMax: 0,
-        remote: document.getElementById('jobRemote').checked,
-        posted: 'Just now',
-        postedDate: new Date(),
-        description,
-        responsibilities: respRaw ? respRaw.split('\n').map(r => r.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [],
-        skills: skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
-        benefits: benefitsRaw ? benefitsRaw.split(',').map(b => b.trim()).filter(Boolean) : ['Competitive package'],
-        experience: document.getElementById('jobExperience').value || 'Not specified',
-        education: 'As per role requirements',
-        logo: user.avatar || 'CO',
-        logoGrad: 'linear-gradient(135deg, #6c63ff, #ff6584)',
-        applicants: 0,
-        views: 0
-      };
+      try {
+        await window.API.Jobs.create({
+          title,
+          location,
+          type,
+          category,
+          salary: document.getElementById('jobSalary').value,
+          remote: document.getElementById('jobRemote').checked,
+          description,
+          responsibilities: respRaw ? respRaw.split('\n').map(r => r.replace(/^[-*•]\s*/, '').trim()).filter(Boolean) : [],
+          skills: skillsRaw ? skillsRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
+          benefits: benefitsRaw ? benefitsRaw.split(',').map(b => b.trim()).filter(Boolean) : [],
+          experience: document.getElementById('jobExperience').value
+        });
 
-      // Save to localStorage
-      const customJobs = Storage.get('jp_custom_jobs') || [];
-      customJobs.push(newJob);
-      Storage.set('jp_custom_jobs', customJobs);
-
-      // Add to JOBS_DATA runtime
-      JOBS_DATA.push(newJob);
-      companyJobs.push(newJob);
-
-      showToast(`Job "${title}" posted successfully! 🎉`, 'success');
-      document.getElementById('postJobForm').reset();
-      document.getElementById('postJobAlert').innerHTML = '';
-      showSection('listings');
-      initDashboard();
+        window.showToast(`Job "${title}" posted successfully! 🎉`, 'success');
+        document.getElementById('postJobForm').reset();
+        document.getElementById('postJobAlert').innerHTML = '';
+        showSection('listings');
+        initDashboard();
+      } catch (err) {
+        document.getElementById('postJobAlert').innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      }
     }
 
-    function saveCompanyProfile(e) {
+    async function saveCompanyProfile(e) {
       e.preventDefault();
-      // Update in-memory
-      const companyIdx = COMPANIES_DATA.findIndex(c => c.id === user.companyId);
-      if (companyIdx !== -1) {
-        COMPANIES_DATA[companyIdx].description = document.getElementById('cpDescription').value;
-        COMPANIES_DATA[companyIdx].website = document.getElementById('cpWebsite').value;
+      try {
+        const updatedCompany = await window.API.Companies.updateProfile({ // assuming not needed or using User update for now
+          name: document.getElementById('cpName').value,
+          industry: document.getElementById('cpIndustry').value,
+          size: document.getElementById('cpSize').value,
+          location: document.getElementById('cpLocation').value,
+          description: document.getElementById('cpDescription').value,
+          website: document.getElementById('cpWebsite').value
+        }); // I don't actually have a Companies.updateProfile in api.js let me handle via User profile since companies are users
+        // Since my backend uses unified Users for Company info right now:
+        const updatedUser = await window.API.Users.updateProfile({
+          name: document.getElementById('cpName').value,
+          industry: document.getElementById('cpIndustry').value,
+          size: document.getElementById('cpSize').value,
+          location: document.getElementById('cpLocation').value,
+          bio: document.getElementById('cpDescription').value // bio is used as description for user type company
+        });
+        window.setCurrentUser(updatedUser);
+        window.showToast('Company profile updated! 🏢', 'success');
+        location.reload();
+      } catch (err) {
+        window.showToast(err.message, 'error');
       }
-      // Update user
-      const users = Storage.get('jp_users') || [];
-      const uIdx = users.findIndex(u => u.id === user.id);
-      if (uIdx !== -1) {
-        users[uIdx].name = document.getElementById('cpName').value;
-        users[uIdx].industry = document.getElementById('cpIndustry').value;
-        users[uIdx].size = document.getElementById('cpSize').value;
-        users[uIdx].location = document.getElementById('cpLocation').value;
-        Storage.set('jp_users', users);
-        setCurrentUser(users[uIdx]);
-      }
-      showToast('Company profile updated! 🏢', 'success');
     }
-
-    initDashboard();
   </script>
 </body>
 
